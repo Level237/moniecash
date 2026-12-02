@@ -1,26 +1,54 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
-import '@/global.css';
-
 import { Platform } from 'react-native';
+
+export const Brand = {
+  primary: '#0052FF',
+  primaryDark: '#003ECF',
+  primarySoft: '#EBF2FF',
+  growth: '#00A86B',
+  growthSoft: '#E6F7F0',
+  reward: '#F59E0B',
+  rewardSoft: '#FEF3C7',
+  danger: '#DC2626',
+  dangerSoft: '#FEE2E2',
+  orangeMoney: '#FF6600',
+  mtnMomo: '#FFCC00',
+  mtnMomoText: '#1A1A1A',
+} as const;
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: '#0F172A',
+    textSecondary: '#64748B',
+    background: '#F6F8FB',
+    surface: '#FFFFFF',
+    backgroundElement: '#EEF2F7',
+    backgroundSelected: '#E2E8F0',
+    border: '#E2E8F0',
+    primary: Brand.primary,
+    primarySoft: Brand.primarySoft,
+    growth: Brand.growth,
+    growthSoft: Brand.growthSoft,
+    reward: Brand.reward,
+    rewardSoft: Brand.rewardSoft,
+    danger: Brand.danger,
+    dangerSoft: Brand.dangerSoft,
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#F8FAFC',
+    textSecondary: '#94A3B8',
+    background: '#0B0F19',
+    surface: '#141B2D',
+    backgroundElement: '#1E293B',
+    backgroundSelected: '#273449',
+    border: '#1E293B',
+    primary: '#3B82F6',
+    primarySoft: 'rgba(59, 130, 246, 0.16)',
+    growth: '#10B981',
+    growthSoft: 'rgba(16, 185, 129, 0.16)',
+    reward: '#FBBF24',
+    rewardSoft: 'rgba(251, 191, 36, 0.16)',
+    danger: '#F87171',
+    dangerSoft: 'rgba(248, 113, 113, 0.16)',
   },
 } as const;
 
@@ -28,13 +56,9 @@ export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {
@@ -44,10 +68,10 @@ export const Fonts = Platform.select({
     mono: 'monospace',
   },
   web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
+    sans: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    serif: 'Georgia, serif',
+    rounded: 'system-ui, sans-serif',
+    mono: 'ui-monospace, SFMono-Regular, Menlo, monospace',
   },
 });
 
@@ -59,6 +83,14 @@ export const Spacing = {
   four: 24,
   five: 32,
   six: 64,
+} as const;
+
+export const Radius = {
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 24,
+  full: 9999,
 } as const;
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
