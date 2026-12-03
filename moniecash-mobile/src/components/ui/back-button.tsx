@@ -1,5 +1,6 @@
+import { ChevronLeft } from 'lucide-react-native';
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { Radius } from '@/constants/theme';
 
@@ -8,10 +9,6 @@ interface BackButtonProps {
   color?: string;
 }
 
-/**
- * Bouton retour aux normes tactiles (44x44) avec chevron géométrique pur,
- * parfaitement centré sur iOS, Android et Web (sans décalage de police Unicode).
- */
 export function BackButton({ onPress, color = '#0F172A' }: BackButtonProps) {
   return (
     <Pressable
@@ -23,12 +20,7 @@ export function BackButton({ onPress, color = '#0F172A' }: BackButtonProps) {
         styles.button,
         { backgroundColor: pressed ? '#E2E8F0' : '#F8FAFC' },
       ]}>
-      <View
-        style={[
-          styles.chevron,
-          { borderLeftColor: color, borderBottomColor: color },
-        ]}
-      />
+      <ChevronLeft size={22} color={color} strokeWidth={2.3} />
     </Pressable>
   );
 }
@@ -42,13 +34,5 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  chevron: {
-    width: 10,
-    height: 10,
-    borderLeftWidth: 2.2,
-    borderBottomWidth: 2.2,
-    borderRadius: 1,
-    transform: [{ rotate: '45deg' }, { translateX: 2 }],
   },
 });

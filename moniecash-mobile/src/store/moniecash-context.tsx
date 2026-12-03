@@ -90,7 +90,7 @@ const INITIAL_MERCHANT: MerchantProfile = {
   businessName: 'Boutique Bouba',
   businessType: 'Boutique & Épicerie',
   category: 'Alimentation générale',
-  location: 'Douala — Akwa',
+  location: 'Douala, Akwa',
   merchantCode: 'MC-DLA-4821',
   kycStatus: 'NOT_STARTED',
 };

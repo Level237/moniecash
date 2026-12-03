@@ -1,3 +1,4 @@
+import { Delete } from 'lucide-react-native';
 import React, { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
@@ -150,12 +151,7 @@ export function AuthPinPad({
                         opacity: disabled ? 0.3 : 1,
                       },
                     ]}>
-                    <View style={styles.backspaceIcon}>
-                      <View style={styles.backspaceTip} />
-                      <View style={styles.backspaceBody}>
-                        <Text style={styles.backspaceX}>×</Text>
-                      </View>
-                    </View>
+                    <Delete size={24} color="#334155" strokeWidth={1.9} />
                   </Pressable>
                 );
               }
