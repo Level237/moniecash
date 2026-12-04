@@ -44,6 +44,18 @@ export interface GrowthIndicator {
   score: number; // 0 to 100
 }
 
+export type NotificationCategory = 'PAYMENT' | 'REWARD' | 'SECURITY';
+
+export interface AppNotification {
+  id: string;
+  category: NotificationCategory;
+  title: string;
+  body: string;
+  createdAt: string;
+  read: boolean;
+  targetRoute?: string;
+}
+
 interface MonieCashContextValue {
   hasSeenOnboarding: boolean;
   isAuthenticated: boolean;
@@ -58,6 +70,8 @@ interface MonieCashContextValue {
   indicators: GrowthIndicator[];
   transactions: Transaction[];
   rewards: RewardItem[];
+  notifications: AppNotification[];
+  unreadNotificationsCount: number;
   completeOnboarding: () => void;
   setPendingPhone: (phone: string) => void;
   isKnownPhone: (digits: string) => boolean;
@@ -78,6 +92,8 @@ interface MonieCashContextValue {
   }) => Transaction;
   claimReward: (rewardId: string) => boolean;
   submitKyc: (cniNumber: string) => void;
+  markNotificationRead: (id: string) => void;
+  markAllNotificationsRead: () => void;
   resetDemo: () => void;
 }
 
@@ -209,6 +225,54 @@ const INITIAL_INDICATORS: GrowthIndicator[] = [
   { id: 'ind-5', label: 'Progression des performances', score: 71 },
 ];
 
+const INITIAL_NOTIFICATIONS: AppNotification[] = [
+  {
+    id: 'notif-1',
+    category: 'PAYMENT',
+    title: 'Encaissement reçu : +12 500 FCFA',
+    body: 'Sandrine N. a réglé par Orange Money. +15 points de croissance ajoutés.',
+    createdAt: new Date(now - 1 * HOUR).toISOString(),
+    read: false,
+    targetRoute: '/(modals)/receipt/tx-1',
+  },
+  {
+    id: 'notif-2',
+    category: 'REWARD',
+    title: 'Bonus de 500 FCFA disponible',
+    body: 'Vous avez assez de points pour activer votre bonus dans Bonus & Cadeaux.',
+    createdAt: new Date(now - 3 * HOUR).toISOString(),
+    read: false,
+    targetRoute: '/(tabs)/rewards',
+  },
+  {
+    id: 'notif-3',
+    category: 'PAYMENT',
+    title: 'Encaissement reçu : +8 000 FCFA',
+    body: 'Junior K. a payé via MTN MoMo sur votre QR boutique.',
+    createdAt: new Date(now - 5 * HOUR).toISOString(),
+    read: true,
+    targetRoute: '/(modals)/receipt/tx-2',
+  },
+  {
+    id: 'notif-4',
+    category: 'SECURITY',
+    title: 'Vérifiez votre CNI pour le micro-crédit',
+    body: 'Complétez votre identification pour débloquer l’offre de 35 000 FCFA.',
+    createdAt: new Date(now - 1 * DAY).toISOString(),
+    read: true,
+    targetRoute: '/(modals)/kyc',
+  },
+  {
+    id: 'notif-5',
+    category: 'PAYMENT',
+    title: 'Retrait confirmé : 15 000 FCFA',
+    body: 'Votre transfert vers votre compte MTN MoMo a été exécuté.',
+    createdAt: new Date(now - 2 * DAY).toISOString(),
+    read: true,
+    targetRoute: '/(modals)/receipt/tx-4',
+  },
+];
+
 const MonieCashContext = createContext<MonieCashContextValue | null>(null);
 
 export function MonieCashProvider({ children }: { children: React.ReactNode }) {
@@ -226,9 +290,13 @@ export function MonieCashProvider({ children }: { children: React.ReactNode }) {
   const [growthPoints, setGrowthPoints] = useState(325);
   const [transactions, setTransactions] = useState<Transaction[]>(INITIAL_TRANSACTIONS);
   const [rewards, setRewards] = useState<RewardItem[]>(INITIAL_REWARDS);
+  const [notifications, setNotifications] = useState<AppNotification[]>(
+    INITIAL_NOTIFICATIONS
+  );
 
   const level = Math.floor(growthPoints / 100) + 1;
   const nextLevelPoints = level * 100;
+  const unreadNotificationsCount = notifications.filter((n) => !n.read).length;
 
   const value = useMemo<MonieCashContextValue>(
     () => ({
@@ -245,6 +313,8 @@ export function MonieCashProvider({ children }: { children: React.ReactNode }) {
       indicators: INITIAL_INDICATORS,
       transactions,
       rewards,
+      notifications,
+      unreadNotificationsCount,
       completeOnboarding: () => setHasSeenOnboarding(true),
       setPendingPhone: (phone) => setPendingPhone(phone),
       isKnownPhone: (digits) => Boolean(registeredPins[digits]),
@@ -292,6 +362,18 @@ export function MonieCashProvider({ children }: { children: React.ReactNode }) {
         setTransactions((prev) => [tx, ...prev]);
         setBalance((prev) => prev + (amount - fee));
         setGrowthPoints((prev) => prev + pointsEarned);
+        setNotifications((prev) => [
+          {
+            id: `notif-${Date.now()}`,
+            category: 'PAYMENT',
+            title: `Encaissement reçu : +${amount.toLocaleString('fr-FR')} FCFA`,
+            body: `${tx.counterparty} (${provider === 'ORANGE_MONEY' ? 'Orange Money' : 'MTN MoMo'}). +${pointsEarned} pts ajoutés.`,
+            createdAt: tx.createdAt,
+            read: false,
+            targetRoute: `/(modals)/receipt/${tx.id}`,
+          },
+          ...prev,
+        ]);
         return tx;
       },
       claimReward: (rewardId) => {
@@ -305,13 +387,38 @@ export function MonieCashProvider({ children }: { children: React.ReactNode }) {
         setRewards((prev) =>
           prev.map((r) => (r.id === rewardId ? { ...r, claimed: true } : r))
         );
+        // Déduction des points utilisés pour activer l'avantage
+        setGrowthPoints((prev) => Math.max(0, prev - target.requiredPoints));
+
         if (target.id === 'rew-bonus-500') {
           setBalance((prev) => prev + 500);
+          const bonusTx: Transaction = {
+            id: `tx-bonus-${Date.now()}`,
+            reference: `MCB${Date.now().toString().slice(-9)}`,
+            type: 'PAYMENT_IN',
+            provider: 'AGENT',
+            amount: 500,
+            fee: 0,
+            pointsEarned: 0,
+            counterparty: 'Bonus MonieCash',
+            note: `Récompense activée (-${target.requiredPoints} pts)`,
+            createdAt: new Date().toISOString(),
+            status: 'SUCCESS',
+          };
+          setTransactions((prev) => [bonusTx, ...prev]);
         }
         return true;
       },
       submitKyc: () => {
         setMerchant((prev) => ({ ...prev, kycStatus: 'VERIFIED' }));
+      },
+      markNotificationRead: (id) => {
+        setNotifications((prev) =>
+          prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+        );
+      },
+      markAllNotificationsRead: () => {
+        setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
       },
       resetDemo: () => {
         setHasSeenOnboarding(false);
@@ -323,6 +430,7 @@ export function MonieCashProvider({ children }: { children: React.ReactNode }) {
         setGrowthPoints(325);
         setTransactions(INITIAL_TRANSACTIONS);
         setRewards(INITIAL_REWARDS);
+        setNotifications(INITIAL_NOTIFICATIONS);
       },
     }),
     [
@@ -339,6 +447,8 @@ export function MonieCashProvider({ children }: { children: React.ReactNode }) {
       nextLevelPoints,
       transactions,
       rewards,
+      notifications,
+      unreadNotificationsCount,
     ]
   );
 

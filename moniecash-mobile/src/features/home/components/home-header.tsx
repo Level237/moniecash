@@ -1,73 +1,48 @@
-import { Bell, ChevronDown, Headphones } from 'lucide-react-native';
+import { Bell, Eye, EyeOff } from 'lucide-react-native';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Brand, Radius, Spacing } from '@/constants/theme';
+import { BrandLogo } from '@/components/ui';
+import { Radius, Spacing } from '@/constants/theme';
 
 interface HomeHeaderProps {
-  businessName: string;
+  hideBalance: boolean;
   hasUnreadNotifications?: boolean;
-  onPressAvatar: () => void;
-  onPressSupport: () => void;
+  onPressLogo: () => void;
+  onToggleHideBalance: () => void;
   onPressNotifications: () => void;
 }
 
-function getInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return 'MC';
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return `${words[0][0]}${words[1][0]}`.toUpperCase();
-}
-
-/**
- * Header fixe minimaliste (style Revolut / Wise / Wave) :
- * - Aucun cercle bordé autour des icônes, aucune ligne de coupure lourde
- * - Avatar plein + nom de la boutique avec chevron discret (accès profil)
- * - Icônes nues à droite avec simple point de notification discret
- */
 export function HomeHeader({
-  businessName,
+  hideBalance,
   hasUnreadNotifications = false,
-  onPressAvatar,
-  onPressSupport,
+  onPressLogo,
+  onToggleHideBalance,
   onPressNotifications,
 }: HomeHeaderProps) {
-  const initials = getInitials(businessName);
-
   return (
     <View style={styles.container}>
       <Pressable
-        onPress={onPressAvatar}
-        hitSlop={6}
+        onPress={onPressLogo}
+        hitSlop={8}
         accessibilityRole="button"
-        accessibilityLabel="Ouvrir le profil marchand"
-        style={({ pressed }) => [
-          styles.accountBtn,
-          { opacity: pressed ? 0.72 : 1 },
-        ]}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{initials}</Text>
-        </View>
-
-        <View style={styles.nameWrap}>
-          <Text numberOfLines={1} style={styles.businessName}>
-            {businessName}
-          </Text>
-          <ChevronDown size={16} color="#64748B" strokeWidth={2.2} />
-        </View>
+        accessibilityLabel="MonieCash - Ouvrir le profil"
+        style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
+        <BrandLogo variant="white" size="sm" />
       </Pressable>
 
       <View style={styles.actions}>
         <Pressable
-          onPress={onPressSupport}
+          onPress={onToggleHideBalance}
           hitSlop={12}
           accessibilityRole="button"
-          accessibilityLabel="Aide et support"
-          style={({ pressed }) => [
-            styles.iconHit,
-            { opacity: pressed ? 0.55 : 1 },
-          ]}>
-          <Headphones size={22} color="#0F172A" strokeWidth={1.85} />
+          accessibilityLabel={hideBalance ? 'Afficher le solde' : 'Masquer le solde'}
+          style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
+          {hideBalance ? (
+            <EyeOff size={21} color="#FFFFFF" strokeWidth={1.9} />
+          ) : (
+            <Eye size={21} color="#FFFFFF" strokeWidth={1.9} />
+          )}
         </Pressable>
 
         <Pressable
@@ -76,10 +51,10 @@ export function HomeHeader({
           accessibilityRole="button"
           accessibilityLabel="Notifications"
           style={({ pressed }) => [
-            styles.iconHit,
-            { opacity: pressed ? 0.55 : 1 },
+            styles.bellBtn,
+            { opacity: pressed ? 0.6 : 1 },
           ]}>
-          <Bell size={22} color="#0F172A" strokeWidth={1.85} />
+          <Bell size={21} color="#FFFFFF" strokeWidth={1.9} />
           {hasUnreadNotifications ? <View style={styles.unreadDot} /> : null}
         </Pressable>
       </View>
@@ -94,49 +69,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: Spacing.three,
     paddingTop: 10,
-    paddingBottom: 14,
-    backgroundColor: '#FFFFFF',
-  },
-  accountBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 11,
-    flexShrink: 1,
-  },
-  avatar: {
-    width: 38,
-    height: 38,
-    borderRadius: Radius.full,
-    backgroundColor: '#0F172A',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    color: '#FFFFFF',
-    fontSize: 13.5,
-    fontWeight: '700',
-    letterSpacing: 0.4,
-  },
-  nameWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    flexShrink: 1,
-  },
-  businessName: {
-    color: '#0F172A',
-    fontSize: 17,
-    fontWeight: '700',
-    letterSpacing: -0.3,
-    flexShrink: 1,
+    paddingBottom: 12,
   },
   actions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 20,
+    gap: 18,
     paddingRight: 2,
   },
-  iconHit: {
+  bellBtn: {
     position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',
@@ -148,8 +89,8 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: Radius.full,
-    backgroundColor: Brand.primary,
+    backgroundColor: '#F59E0B',
     borderWidth: 1.5,
-    borderColor: '#FFFFFF',
+    borderColor: '#0432F3',
   },
 });

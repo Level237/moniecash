@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton, BrandLogo } from '@/components/ui';
@@ -29,6 +29,7 @@ export function PinScreen({
   const [firstPin, setFirstPin] = useState('');
   const [value, setValue] = useState('');
   const [error, setError] = useState('');
+  const [isVerifying, setIsVerifying] = useState(false);
   const [shakeTrigger, setShakeTrigger] = useState(0);
 
   const formattedPhone = `+237 ${formatCameroonPhone(phoneDigits)}`;
@@ -36,17 +37,21 @@ export function PinScreen({
   useEffect(() => {
     if (value.length !== 4) return;
 
-    const timer = setTimeout(() => {
-      if (mode === 'login') {
+    if (mode === 'login') {
+      setIsVerifying(true);
+      const timer = setTimeout(() => {
         const valid = onVerifyPin?.(value) ?? false;
+        setIsVerifying(false);
         if (!valid) {
           setError('Code PIN incorrect. Veuillez réessayer.');
           setShakeTrigger((n) => n + 1);
           setValue('');
         }
-        return;
-      }
+      }, 850);
+      return () => clearTimeout(timer);
+    }
 
+    const timer = setTimeout(() => {
       if (step === 'enter') {
         setFirstPin(value);
         setValue('');
@@ -63,7 +68,7 @@ export function PinScreen({
       }
 
       onCreatePin?.(value);
-    }, 120);
+    }, 160);
 
     return () => clearTimeout(timer);
   }, [value, mode, step, firstPin, onVerifyPin, onCreatePin]);
@@ -115,7 +120,14 @@ export function PinScreen({
           ) : null}
 
           <Text style={styles.title}>{title}</Text>
-          <Text style={styles.subtitle}>{subtitle}</Text>
+          {isVerifying ? (
+            <View style={styles.verifyingRow}>
+              <ActivityIndicator size="small" color={Brand.primary} />
+              <Text style={styles.verifyingText}>Connexion sécurisée...</Text>
+            </View>
+          ) : (
+            <Text style={styles.subtitle}>{subtitle}</Text>
+          )}
         </View>
 
         <AuthPinPad
@@ -123,8 +135,9 @@ export function PinScreen({
           error={error}
           shakeTrigger={shakeTrigger}
           leftActionLabel={mode === 'login' && onForgotPin ? 'Oublié ?' : undefined}
-          onLeftAction={onForgotPin}
+          onLeftAction={isVerifying ? undefined : onForgotPin}
           onChange={(next) => {
+            if (isVerifying) return;
             setValue(next);
             if (error) setError('');
           }}
@@ -191,5 +204,16 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     textAlign: 'center',
     maxWidth: 300,
+  },
+  verifyingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 42,
+  },
+  verifyingText: {
+    color: Brand.primary,
+    fontSize: 14,
+    fontWeight: '600',
   },
 });

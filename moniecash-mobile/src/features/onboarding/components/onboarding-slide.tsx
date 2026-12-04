@@ -30,15 +30,15 @@ interface OnboardingSlideProps {
  */
 function buildEasedScrimGradient(
   [r, g, b]: readonly [number, number, number],
-  maxOpacity = 0.72
+  maxOpacity = 0.86
 ): string {
   const stops: readonly [number, number][] = [
     [0, 0],
-    [44, 0],
-    [56, 0.08],
-    [68, 0.24],
-    [80, 0.48],
-    [91, 0.76],
+    [40, 0],
+    [52, 0.12],
+    [64, 0.34],
+    [76, 0.62],
+    [88, 0.86],
     [100, 1],
   ];
 
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
   },
   copyContainer: {
     paddingHorizontal: Spacing.four,
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: 10,
     zIndex: 2,
   },
@@ -249,26 +249,27 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     textTransform: 'uppercase',
     letterSpacing: 1.2,
-    textAlign: 'center',
+    textAlign: 'left',
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 30,
+    fontSize: 32,
     fontWeight: '800',
-    lineHeight: 36,
-    letterSpacing: -0.4,
-    textAlign: 'center',
-    textShadowColor: 'rgba(0, 0, 0, 0.24)',
+    lineHeight: 38,
+    letterSpacing: -0.6,
+    textAlign: 'left',
+    maxWidth: 320,
+    textShadowColor: 'rgba(0, 0, 0, 0.22)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 10,
   },
   description: {
     color: 'rgba(255, 255, 255, 0.92)',
     fontSize: 15,
-    lineHeight: 22,
-    textAlign: 'center',
-    maxWidth: 320,
-    textShadowColor: 'rgba(0, 0, 0, 0.18)',
+    lineHeight: 22.5,
+    textAlign: 'left',
+    maxWidth: 310,
+    textShadowColor: 'rgba(0, 0, 0, 0.16)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 6,
   },

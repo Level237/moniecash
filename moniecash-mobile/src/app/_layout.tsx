@@ -25,6 +25,10 @@ export default function RootLayout() {
             options={{ presentation: 'modal', headerShown: false }}
           />
           <Stack.Screen
+            name="(modals)/notifications"
+            options={{ presentation: 'modal', headerShown: false }}
+          />
+          <Stack.Screen
             name="(modals)/receipt/[id]"
             options={{ presentation: 'modal', headerShown: false }}
           />

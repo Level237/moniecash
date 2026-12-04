@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { type ComponentRef, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -30,23 +31,29 @@ export function PhoneAuthScreen({ onSubmitPhone }: PhoneAuthScreenProps) {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [digits, setDigits] = useState('');
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Hauteur fixe et stable : évite tout saut/recadrage brutal de la photo à l'ouverture du clavier.
   const heroHeight = Math.max(360, Math.round(height * 0.54));
   const isReady = isValidCameroonMobile(digits);
 
   const handleContinue = () => {
+    if (isSubmitting) return;
     if (!isReady) {
       setError('Entrez un numéro camerounais valide à 9 chiffres.');
       return;
     }
-    const submitError = onSubmitPhone(digits);
-    if (submitError) {
-      setError(submitError);
-      return;
-    }
     setError('');
     Keyboard.dismiss();
+    setIsSubmitting(true);
+
+    setTimeout(() => {
+      const submitError = onSubmitPhone(digits);
+      setIsSubmitting(false);
+      if (submitError) {
+        setError(submitError);
+      }
+    }, 750);
   };
 
   return (
@@ -97,17 +104,25 @@ export function PhoneAuthScreen({ onSubmitPhone }: PhoneAuthScreenProps) {
                 />
               </View>
 
-              {/* Bouton Continuer simpliste */}
+              {/* Bouton Continuer simpliste avec suspense de vérification */}
               <Pressable
+                disabled={isSubmitting}
                 onPress={handleContinue}
                 style={({ pressed }) => [
                   styles.ctaButton,
                   {
                     backgroundColor: isReady ? Brand.primary : '#94A3B8',
-                    opacity: pressed ? 0.88 : 1,
+                    opacity: pressed || isSubmitting ? 0.86 : 1,
                   },
                 ]}>
-                <Text style={styles.ctaText}>Continuer</Text>
+                {isSubmitting ? (
+                  <View style={styles.loadingRow}>
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                    <Text style={styles.ctaText}>Vérification...</Text>
+                  </View>
+                ) : (
+                  <Text style={styles.ctaText}>Continuer</Text>
+                )}
               </Pressable>
             </View>
 
@@ -174,6 +189,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     letterSpacing: 0.2,
+  },
+  loadingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
   footerText: {
     marginTop: Spacing.four,
